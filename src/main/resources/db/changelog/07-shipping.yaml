@@ -1,0 +1,32 @@
+databaseChangeLog:
+  - changeSet:
+      id: 07-shipping
+      author: santiago
+      sql: |
+        CREATE TYPE shipping_status AS ENUM ('Pending', 'In Transit', 'Delivered', 'Not Delivered', 'Returned');
+        CREATE TYPE return_status AS ENUM ('Requested', 'Approved', 'Rejected', 'In Transit', 'Received', 'Processed', 'Refunded');
+        CREATE TYPE return_condition AS ENUM ('Like New', 'Used', 'Defective', 'Incomplete');
+
+        CREATE TABLE shipping (
+            id_shipping SERIAL PRIMARY KEY,
+            id_order INT NOT NULL REFERENCES order_table(id_order),
+            id_address INT NOT NULL REFERENCES client_address(id_address)
+        );
+
+        CREATE TABLE shipping_tracking (
+            id_tracking SERIAL PRIMARY KEY,
+            id_shipping INT NOT NULL REFERENCES shipping(id_shipping)
+        );
+
+        CREATE TABLE return_order (
+            id_return SERIAL PRIMARY KEY,
+            id_order INT NOT NULL REFERENCES order_table(id_order),
+            status return_status NOT NULL DEFAULT 'Requested'
+        );
+
+        CREATE TABLE return_detail (
+            id_return_detail SERIAL PRIMARY KEY,
+            id_return INT NOT NULL REFERENCES return_order(id_return),
+            id_product INT NOT NULL REFERENCES product(id_product),
+            condition return_condition NOT NULL
+        );

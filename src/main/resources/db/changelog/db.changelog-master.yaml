@@ -1,0 +1,31 @@
+databaseChangeLog:
+
+  - include:
+      file: db/changelog/01-security.yaml
+
+  - include:
+      file: db/changelog/02-catalog.yaml
+
+  - include:
+      file: db/changelog/03-product.yaml
+
+  - include:
+      file: db/changelog/04-inventory.yaml
+
+  - include:
+      file: db/changelog/05-client.yaml
+
+  - include:
+      file: db/changelog/06-order.yaml
+
+  - include:
+      file: db/changelog/07-shipping.yaml
+
+  - include:
+      file: db/changelog/08-payment.yaml
+
+  - include:
+      file: db/changelog/09-product-relations.yaml
+
+  - include:
+      file: db/changelog/10-coupon.yaml

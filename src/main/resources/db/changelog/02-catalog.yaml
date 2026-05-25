@@ -1,0 +1,36 @@
+databaseChangeLog:
+  - changeSet:
+      id: 02-catalog
+      author: santiago
+      sql: |
+        CREATE TYPE product_status AS ENUM ('Active', 'Inactive', 'Discontinued');
+
+        CREATE TABLE category (
+            id_category SERIAL PRIMARY KEY,
+            name VARCHAR(150) NOT NULL UNIQUE,
+            code VARCHAR(10) NOT NULL UNIQUE,
+            description TEXT,
+            status product_status NOT NULL DEFAULT 'Active',
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+
+        CREATE TABLE subcategory (
+            id_subcategory SERIAL PRIMARY KEY,
+            id_category INT NOT NULL REFERENCES category(id_category) ON DELETE CASCADE,
+            name VARCHAR(150) NOT NULL,
+            code VARCHAR(10) NOT NULL,
+            description TEXT,
+            status product_status NOT NULL DEFAULT 'Active',
+            UNIQUE(id_category, code)
+        );
+
+        CREATE TABLE brand (
+            id_brand SERIAL PRIMARY KEY,
+            name VARCHAR(150) NOT NULL UNIQUE,
+            code VARCHAR(20) NOT NULL UNIQUE,
+            description TEXT,
+            website VARCHAR(255),
+            country VARCHAR(100),
+            status product_status NOT NULL DEFAULT 'Active',
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );

@@ -1,0 +1,23 @@
+databaseChangeLog:
+  - changeSet:
+      id: 10-coupon
+      author: santiago
+      sql: |
+        CREATE TABLE coupon (
+            id_coupon SERIAL PRIMARY KEY,
+            code VARCHAR(50) NOT NULL UNIQUE,
+            name VARCHAR(150) NOT NULL
+        );
+
+        CREATE TABLE coupon_usage (
+            id_usage SERIAL PRIMARY KEY,
+            id_coupon INT NOT NULL REFERENCES coupon(id_coupon),
+            id_client INT NOT NULL REFERENCES client(id_client),
+            id_order INT NOT NULL REFERENCES order_table(id_order)
+        );
+
+        CREATE TABLE historial_cupones (
+            id_historial SERIAL PRIMARY KEY,
+            id_coupon INT NOT NULL REFERENCES coupon(id_coupon),
+            id_client INT REFERENCES client(id_client)
+        );

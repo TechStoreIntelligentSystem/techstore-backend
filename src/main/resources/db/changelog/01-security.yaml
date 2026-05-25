@@ -1,0 +1,118 @@
+databaseChangeLog:
+  - changeSet:
+      id: 01-security
+      author: santiago
+      sql: |
+        CREATE TYPE user_status AS ENUM ('Active', 'Inactive', 'Blocked');
+        CREATE TYPE operation_type AS ENUM ('INSERT', 'UPDATE', 'DELETE', 'SELECT');
+        CREATE TYPE alert_severity AS ENUM ('Low', 'Medium', 'High', 'Critical');
+        CREATE TYPE suspicious_status AS ENUM ('Detected', 'Investigated', 'Resolved', 'False Alarm');
+        CREATE TYPE session_status AS ENUM ('Active', 'Closed', 'Expired');
+        CREATE TYPE role_status AS ENUM ('Active', 'Inactive');
+        CREATE TYPE permission_status AS ENUM ('Active', 'Inactive');
+
+        CREATE TABLE app_user (
+            id_user SERIAL PRIMARY KEY,
+            username VARCHAR(50) NOT NULL UNIQUE,
+            email VARCHAR(100) NOT NULL UNIQUE,
+            password_hash VARCHAR(255) NOT NULL,
+            full_name VARCHAR(200),
+            status user_status NOT NULL DEFAULT 'Active',
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            last_login_at TIMESTAMP,
+            failed_attempts INT DEFAULT 0,
+            last_password_change TIMESTAMP,
+            must_change_password BOOLEAN DEFAULT FALSE,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
+
+        CREATE INDEX idx_user_email ON app_user(email);
+        CREATE INDEX idx_user_status ON app_user(status);
+
+        CREATE TABLE role (
+            id_role SERIAL PRIMARY KEY,
+            name VARCHAR(50) NOT NULL UNIQUE,
+            description TEXT,
+            access_level INT CHECK (access_level >= 1 AND access_level <= 10),
+            status role_status NOT NULL DEFAULT 'Active',
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+
+        CREATE TABLE permission (
+            id_permission SERIAL PRIMARY KEY,
+            name VARCHAR(100) NOT NULL UNIQUE,
+            code VARCHAR(50) NOT NULL UNIQUE,
+            description TEXT,
+            module VARCHAR(100),
+            action VARCHAR(50),
+            resource VARCHAR(100),
+            status permission_status NOT NULL DEFAULT 'Active'
+        );
+
+        CREATE TABLE role_permission (
+            id_role INT NOT NULL REFERENCES role(id_role) ON DELETE CASCADE,
+            id_permission INT NOT NULL REFERENCES permission(id_permission) ON DELETE CASCADE,
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (id_role, id_permission)
+        );
+
+        CREATE TABLE user_role (
+            id_user_role SERIAL PRIMARY KEY,
+            id_user INT NOT NULL REFERENCES app_user(id_user) ON DELETE CASCADE,
+            id_role INT NOT NULL REFERENCES role(id_role) ON DELETE CASCADE,
+            assigned_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            expiration_date TIMESTAMP,
+            status user_status NOT NULL DEFAULT 'Active',
+            assigned_by VARCHAR(150),
+            reason TEXT,
+            UNIQUE(id_user, id_role)
+        );
+
+        CREATE TABLE session (
+            id_session SERIAL PRIMARY KEY,
+            id_user INT NOT NULL REFERENCES app_user(id_user) ON DELETE CASCADE,
+            session_token VARCHAR(500) NOT NULL UNIQUE,
+            ip_address VARCHAR(45),
+            browser VARCHAR(255),
+            device VARCHAR(100),
+            started_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            last_accessed_at TIMESTAMP,
+            closed_at TIMESTAMP,
+            status session_status NOT NULL DEFAULT 'Active',
+            close_reason VARCHAR(255)
+        );
+
+        CREATE TABLE audit_log (
+            id_audit SERIAL PRIMARY KEY,
+            id_user INT REFERENCES app_user(id_user) ON DELETE SET NULL,
+            operation operation_type NOT NULL,
+            table_name VARCHAR(100) NOT NULL,
+            record_id INT,
+            old_values JSON,
+            new_values JSON,
+            executed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            ip_address VARCHAR(45),
+            browser VARCHAR(255),
+            result VARCHAR(50) DEFAULT 'Success',
+            error_message TEXT
+        );
+
+        CREATE TABLE suspicious_activity (
+            id_activity SERIAL PRIMARY KEY,
+            id_user INT REFERENCES app_user(id_user) ON DELETE SET NULL,
+            alert_type VARCHAR(100),
+            description TEXT,
+            ip_address VARCHAR(45),
+            browser VARCHAR(255),
+            severity alert_severity NOT NULL DEFAULT 'Medium',
+            status suspicious_status NOT NULL DEFAULT 'Detected',
+            detected_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+
+        CREATE TABLE attribute (
+            id_attribute SERIAL PRIMARY KEY,
+            name VARCHAR(150) NOT NULL UNIQUE,
+            type VARCHAR(50),
+            description TEXT,
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );

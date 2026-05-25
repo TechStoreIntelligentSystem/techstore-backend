@@ -1,0 +1,34 @@
+databaseChangeLog:
+  - changeSet:
+      id: 09-product-relations
+      author: santiago
+      sql: |
+        CREATE TABLE product_related (
+            id_related SERIAL PRIMARY KEY,
+            id_main_product INT NOT NULL REFERENCES product(id_product),
+            id_related_product INT NOT NULL REFERENCES product(id_product)
+        );
+
+        CREATE TABLE product_bundle (
+            id_bundle SERIAL PRIMARY KEY,
+            name VARCHAR(200) NOT NULL UNIQUE
+        );
+
+        CREATE TABLE product_compatibility (
+            id_compatibility SERIAL PRIMARY KEY,
+            id_product_a INT NOT NULL REFERENCES product(id_product),
+            id_product_b INT NOT NULL REFERENCES product(id_product)
+        );
+
+        CREATE TABLE product_review (
+            id_review SERIAL PRIMARY KEY,
+            id_product INT NOT NULL REFERENCES product(id_product),
+            id_client INT NOT NULL REFERENCES client(id_client),
+            rating INT NOT NULL
+        );
+
+        CREATE TABLE product_sustituto (
+            id_sustituto SERIAL PRIMARY KEY,
+            id_product_original INT NOT NULL REFERENCES product(id_product),
+            id_product_sustituto INT NOT NULL REFERENCES product(id_product)
+        );

@@ -1,0 +1,73 @@
+databaseChangeLog:
+  - changeSet:
+      id: 03-product
+      author: santiago
+      sql: |
+        CREATE TYPE discount_type AS ENUM ('Percentage', 'Amount');
+
+        CREATE TABLE product (
+            id_product SERIAL PRIMARY KEY,
+            id_category INT NOT NULL REFERENCES category(id_category),
+            id_subcategory INT REFERENCES subcategory(id_subcategory),
+            id_brand INT NOT NULL REFERENCES brand(id_brand),
+            name VARCHAR(255) NOT NULL,
+            code_sku VARCHAR(50) NOT NULL UNIQUE,
+            description_short VARCHAR(500),
+            description_long TEXT,
+            price_base DECIMAL(10,2) NOT NULL,
+            status product_status NOT NULL DEFAULT 'Active'
+        );
+
+        CREATE TABLE product_variant (
+            id_variant SERIAL PRIMARY KEY,
+            id_product INT NOT NULL REFERENCES product(id_product) ON DELETE CASCADE,
+            name VARCHAR(150) NOT NULL,
+            value VARCHAR(100)
+        );
+
+        CREATE TABLE product_specification (
+            id_specification SERIAL PRIMARY KEY,
+            id_product INT NOT NULL REFERENCES product(id_product) ON DELETE CASCADE,
+            name VARCHAR(150) NOT NULL,
+            value VARCHAR(255) NOT NULL
+        );
+
+        CREATE TABLE attribute_value (
+            id_value SERIAL PRIMARY KEY,
+            id_attribute INT NOT NULL REFERENCES attribute(id_attribute),
+            value VARCHAR(255) NOT NULL
+        );
+
+        CREATE TABLE product_attribute (
+            id_product_attribute SERIAL PRIMARY KEY,
+            id_product INT NOT NULL REFERENCES product(id_product),
+            id_attribute INT NOT NULL REFERENCES attribute(id_attribute),
+            id_value INT NOT NULL REFERENCES attribute_value(id_value)
+        );
+
+        CREATE TABLE product_price (
+            id_price SERIAL PRIMARY KEY,
+            id_product INT NOT NULL REFERENCES product(id_product),
+            current_price DECIMAL(10,2) NOT NULL
+        );
+
+        CREATE TABLE discount (
+            id_discount SERIAL PRIMARY KEY,
+            id_product INT REFERENCES product(id_product),
+            name VARCHAR(150) NOT NULL,
+            type discount_type NOT NULL,
+            value DECIMAL(10,2) NOT NULL
+        );
+
+        CREATE TABLE product_image (
+            id_image SERIAL PRIMARY KEY,
+            id_product INT NOT NULL REFERENCES product(id_product),
+            url VARCHAR(500) NOT NULL
+        );
+
+        CREATE TABLE product_document (
+            id_document SERIAL PRIMARY KEY,
+            id_product INT NOT NULL REFERENCES product(id_product),
+            name VARCHAR(255) NOT NULL,
+            url VARCHAR(500) NOT NULL
+        );

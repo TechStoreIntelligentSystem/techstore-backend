@@ -1,0 +1,50 @@
+databaseChangeLog:
+  - changeSet:
+      id: 04-inventory
+      author: santiago
+      sql: |
+        CREATE TYPE movement_type AS ENUM ('Entry', 'Exit', 'Adjustment', 'Transfer');
+        CREATE TYPE receipt_status AS ENUM ('Pending', 'Partial', 'Complete');
+
+        CREATE TABLE warehouse (
+            id_warehouse SERIAL PRIMARY KEY,
+            name VARCHAR(150) NOT NULL UNIQUE,
+            code VARCHAR(10) NOT NULL UNIQUE,
+            city VARCHAR(100) NOT NULL
+        );
+
+        CREATE TABLE stock (
+            id_stock SERIAL PRIMARY KEY,
+            id_product INT NOT NULL REFERENCES product(id_product),
+            id_warehouse INT NOT NULL REFERENCES warehouse(id_warehouse)
+        );
+
+        CREATE TABLE inventory_movement (
+            id_movement SERIAL PRIMARY KEY,
+            id_product INT NOT NULL REFERENCES product(id_product),
+            id_warehouse INT NOT NULL REFERENCES warehouse(id_warehouse),
+            movement_type movement_type NOT NULL
+        );
+
+        CREATE TABLE supplier (
+            id_supplier SERIAL PRIMARY KEY,
+            name VARCHAR(200) NOT NULL UNIQUE
+        );
+
+        CREATE TABLE purchase_order (
+            id_purchase_order SERIAL PRIMARY KEY,
+            id_supplier INT NOT NULL REFERENCES supplier(id_supplier)
+        );
+
+        CREATE TABLE receipt (
+            id_receipt SERIAL PRIMARY KEY,
+            id_purchase_order INT NOT NULL REFERENCES purchase_order(id_purchase_order),
+            id_warehouse INT NOT NULL REFERENCES warehouse(id_warehouse),
+            status receipt_status NOT NULL DEFAULT 'Pending'
+        );
+
+        CREATE TABLE adjustment (
+            id_adjustment SERIAL PRIMARY KEY,
+            id_product INT NOT NULL REFERENCES product(id_product),
+            id_warehouse INT NOT NULL REFERENCES warehouse(id_warehouse)
+        );

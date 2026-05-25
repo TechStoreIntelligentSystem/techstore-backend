@@ -1,0 +1,33 @@
+databaseChangeLog:
+  - changeSet:
+      id: 05-client
+      author: santiago
+      sql: |
+        CREATE TYPE document_type AS ENUM ('CC', 'TI', 'PP', 'CE', 'NIT');
+        CREATE TYPE client_type AS ENUM ('Natural', 'Corporate');
+        CREATE TYPE address_type AS ENUM ('Residence', 'Work', 'Other');
+        CREATE TYPE phone_type AS ENUM ('Mobile', 'Fixed', 'Commercial');
+
+        CREATE TABLE client (
+            id_client SERIAL PRIMARY KEY,
+            id_user INT REFERENCES app_user(id_user),
+            document_type document_type NOT NULL,
+            document_number VARCHAR(20) NOT NULL UNIQUE
+        );
+
+        CREATE TABLE client_address (
+            id_address SERIAL PRIMARY KEY,
+            id_client INT NOT NULL REFERENCES client(id_client),
+            type address_type NOT NULL
+        );
+
+        CREATE TABLE client_phone (
+            id_phone SERIAL PRIMARY KEY,
+            id_client INT NOT NULL REFERENCES client(id_client),
+            phone_number VARCHAR(20) NOT NULL
+        );
+
+        CREATE TABLE client_preference (
+            id_preference SERIAL PRIMARY KEY,
+            id_client INT NOT NULL REFERENCES client(id_client)
+        );

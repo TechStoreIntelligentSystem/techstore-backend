@@ -1,0 +1,27 @@
+databaseChangeLog:
+  - changeSet:
+      id: 08-payment
+      author: santiago
+      sql: |
+        CREATE TYPE payment_status AS ENUM ('Pending', 'Processed', 'Approved', 'Rejected', 'Cancelled', 'Refunded');
+        CREATE TYPE payment_method_type AS ENUM ('Credit Card', 'Debit Card', 'Transfer', 'Cash', 'E-Wallet', 'Other');
+
+        CREATE TABLE payment_method (
+            id_payment_method SERIAL PRIMARY KEY,
+            name VARCHAR(100) NOT NULL UNIQUE,
+            type payment_method_type NOT NULL
+        );
+
+        CREATE TABLE payment_transaction (
+            id_transaction SERIAL PRIMARY KEY,
+            id_order INT NOT NULL REFERENCES order_table(id_order),
+            id_payment_method INT NOT NULL REFERENCES payment_method(id_payment_method),
+            status payment_status NOT NULL DEFAULT 'Pending'
+        );
+
+        CREATE TABLE refund (
+            id_refund SERIAL PRIMARY KEY,
+            id_return INT NOT NULL REFERENCES return_order(id_return),
+            id_order INT NOT NULL REFERENCES order_table(id_order),
+            status payment_status NOT NULL DEFAULT 'Pending'
+        );
